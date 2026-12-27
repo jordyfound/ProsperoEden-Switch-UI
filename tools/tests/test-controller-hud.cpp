@@ -21,6 +21,16 @@ int main() {
     assert(active.left_x == 0 && active.left_y == 255);
     assert(active.right_x == 128 && active.right_y == 128);
 
+    const auto constants = Eden::ControllerHud::MakePushConstants(active, 360.0f, 180.0f,
+                                                                    24.0f, 32.0f, 1.0f);
+    assert(sizeof(constants) == 48);
+    assert(constants.viewport_width == 360.0f && constants.viewport_height == 180.0f);
+    assert(constants.origin_x == 24.0f && constants.origin_y == 32.0f);
+    assert(constants.buttons == expected_buttons);
+    assert((constants.triggers & 0xffu) == 17u);
+    assert(((constants.triggers >> 8) & 0xffu) == 231u);
+    assert(constants.sticks[0] == 0.0f && constants.sticks[1] == 1.0f);
+
     Publish(false, 0xffffffffu, 255, 255, 0, 0, 0, 0);
     const auto disconnected = Read();
     assert(!disconnected.connected);
