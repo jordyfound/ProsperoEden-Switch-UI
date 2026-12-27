@@ -31,8 +31,8 @@
         hud_pipeline = CreateWrappedCoverageBlendingPipeline(
             device, render_pass, hud_layout, std::tie(vertex, fragment));
     }
-    const VkPipeline hud_graphics_pipeline = *hud_pipeline;
-    const VkPipelineLayout hud_pipeline_layout = *hud_layout;
+    const VkPipeline hud_graphics_pipeline = hud_pipeline ? *hud_pipeline : VkPipeline{};
+    const VkPipelineLayout hud_pipeline_layout = hud_layout ? *hud_layout : VkPipelineLayout{};
     const VkDescriptorSet hud_descriptor_set = hud_pipeline ? hud_sets[0] : VkDescriptorSet{};
 
     if (hud_memory && !controller_hud_pipeline) {
