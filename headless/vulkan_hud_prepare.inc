@@ -34,3 +34,19 @@
     const VkPipeline hud_graphics_pipeline = *hud_pipeline;
     const VkPipelineLayout hud_pipeline_layout = *hud_layout;
     const VkDescriptorSet hud_descriptor_set = hud_pipeline ? hud_sets[0] : VkDescriptorSet{};
+
+    if (hud_memory && !controller_hud_pipeline) {
+        const VkPushConstantRange controller_range{
+            VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(Eden::ControllerHud::PushConstants)};
+        controller_hud_layout = device.GetLogical().CreatePipelineLayout(VkPipelineLayoutCreateInfo{
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
+            .setLayoutCount = 0,
+            .pSetLayouts = nullptr,
+            .pushConstantRangeCount = 1,
+            .pPushConstantRanges = &controller_range,
+        });
+        auto controller_vertex = BuildShader(device, EDEN_CONTROLLER_HUD_VERT_SPV);
+        auto controller_fragment = BuildShader(device, EDEN_CONTROLLER_HUD_FRAG_SPV);
+        controller_hud_pipeline = CreateWrappedCoverageBlendingPipeline(
+            device, render_pass, controller_hud_layout, std::tie(controller_vertex, controller_fragment));
+    }
