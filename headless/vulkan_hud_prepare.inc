@@ -50,3 +50,5 @@
         controller_hud_pipeline = CreateWrappedCoverageBlendingPipeline(
             device, render_pass, controller_hud_layout, std::tie(controller_vertex, controller_fragment));
     }
+    const VkPipeline controller_hud_graphics_pipeline = *controller_hud_pipeline;
+    const VkPipelineLayout controller_hud_pipeline_layout = *controller_hud_layout;
