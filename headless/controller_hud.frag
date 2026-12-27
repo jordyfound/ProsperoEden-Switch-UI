@@ -16,7 +16,7 @@ float roundedBox(vec2 p, vec2 c, vec2 h, float r) {
 float circle(vec2 p, vec2 c, float r) { return length(p-c)-r; }
 float stroke(float d,float w) { return 1.0-smoothstep(w-0.004,w+0.004,abs(d)); }
 void main() {
-    vec2 p=(gl_FragCoord.xy/hud.viewport-hud.origin)/max(hud.scale,0.01);
+    vec2 p=((gl_FragCoord.xy-hud.origin)/hud.viewport)/max(hud.scale,0.01);
     vec3 rgb=vec3(0.0); float alpha=0.0;
     float le=stroke(roundedBox(p,vec2(0.275,0.5),vec2(0.125,0.37),0.065),0.012);
     float re=stroke(roundedBox(p,vec2(0.725,0.5),vec2(0.125,0.37),0.065),0.012);
