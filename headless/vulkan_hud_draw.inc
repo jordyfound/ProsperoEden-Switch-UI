@@ -32,3 +32,33 @@
             cmdbuf.PushConstants(hud_pipeline_layout, VK_SHADER_STAGE_FRAGMENT_BIT, constants);
             cmdbuf.Draw(4, 1, 0, 0);
         }
+
+        // A separate transparent Joy-Con visualiser. It has its own pipeline and compact
+        // push constants, so the existing 128-byte performance/loading HUD remains unchanged.
+        if (controller_hud_pipeline) {
+            const uint32_t controller_x = hud_units(24);
+            const uint32_t controller_y = hud_units(24);
+            const uint32_t controller_width = hud_units(360);
+            const uint32_t controller_height = hud_units(180);
+            if (controller_width && controller_height &&
+                render_area.width >= controller_x + controller_width &&
+                render_area.height >= controller_y + controller_height) {
+                const VkRect2D controller_scissor{
+                    {static_cast<int32_t>(controller_x), static_cast<int32_t>(controller_y)},
+                    {controller_width, controller_height}};
+                const VkViewport controller_viewport{
+                    static_cast<float>(controller_x), static_cast<float>(controller_y),
+                    static_cast<float>(controller_width), static_cast<float>(controller_height), 0.0f, 1.0f};
+                cmdbuf.SetViewport(0, controller_viewport);
+                cmdbuf.SetScissor(0, controller_scissor);
+                cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, *controller_hud_pipeline);
+                const auto controller_state = Eden::ControllerHud::Read();
+                const auto controller_constants = Eden::ControllerHud::MakePushConstants(
+                    controller_state, static_cast<float>(controller_width),
+                    static_cast<float>(controller_height), static_cast<float>(controller_x),
+                    static_cast<float>(controller_y));
+                cmdbuf.PushConstants(*controller_hud_layout, VK_SHADER_STAGE_FRAGMENT_BIT,
+                                     controller_constants);
+                cmdbuf.Draw(4, 1, 0, 0);
+            }
+        }
