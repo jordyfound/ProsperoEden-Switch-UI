@@ -13,7 +13,7 @@ float roundedBox(vec2 p, vec2 c, vec2 h, float r) {
     vec2 q = abs(p-c)-h+r;
     return length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;
 }
-float circle(vec2 p, vec2 c, float r) { return length(p-c)-r; }
+float circle(vec2 p, vec2 c, float r) { vec2 delta=(p-c)*vec2(hud.viewport.x/hud.viewport.y,1.0); return length(delta)-r; }
 float stroke(float d,float w) { return 1.0-smoothstep(w-0.004,w+0.004,abs(d)); }
 void main() {
     vec2 p=((gl_FragCoord.xy-hud.origin)/hud.viewport)/max(hud.scale,0.01);
@@ -22,7 +22,7 @@ void main() {
     float re=stroke(roundedBox(p,vec2(0.725,0.5),vec2(0.125,0.37),0.065),0.012);
     vec3 blue=vec3(0.10,0.72,1.0), red=vec3(1.0,0.25,0.34);
     rgb=mix(rgb,blue,le); rgb=mix(rgb,red,re); alpha=max(le,re)*0.92;
-    vec2 ls=vec2(0.275,0.34)+(hud.sticks.xy-vec2(0.5))*0.12;
+    vec2 ls=vec2(0.275,0.34)+(hud.sticks.xy-vec2(0.5))*vec2(0.06,0.12);
     float lsRing=stroke(circle(p,vec2(0.275,0.34),0.052),0.008);
     float lsDot=stroke(circle(p,ls,0.042),0.008);
     float dpadUp=stroke(roundedBox(p,vec2(0.275,0.615),vec2(0.018,0.028),0.008),0.007);
@@ -43,7 +43,7 @@ void main() {
         bool pressed=(hud.buttons&(1u<<bits[i]))!=0u;
         rgb=mix(rgb,pressed?red:vec3(0.72,0.76,0.82),ring); alpha=max(alpha,ring*0.95);
     }
-    vec2 rs=vec2(0.725,0.65)+(hud.sticks.zw-vec2(0.5))*0.12;
+    vec2 rs=vec2(0.725,0.65)+(hud.sticks.zw-vec2(0.5))*vec2(0.06,0.12);
     float rsRing=stroke(circle(p,vec2(0.725,0.65),0.052),0.008);
     float rsDot=stroke(circle(p,rs,0.042),0.008);
     float shoulderL=stroke(roundedBox(p,vec2(0.275,0.145),vec2(0.055,0.010),0.007),0.007);
