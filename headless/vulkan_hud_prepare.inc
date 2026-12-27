@@ -1,4 +1,4 @@
-    const auto hud = hud_memory ? Eden::GetVulkanHud() : Eden::HudSnapshot{};
+    const auto hud = draw_hud ? Eden::GetVulkanHud() : Eden::HudSnapshot{};
     if (hud.width && !hud_pipeline) {
         // The loading screen's picture (loading_art.h): the game's cover and its blurred copy, or
         // one clear texel for a game without a cover. The overlay shares the pipeline and does
