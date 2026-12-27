@@ -7,6 +7,7 @@
 #include "common/input.h"
 #include "common/logging.h"
 #include "gameplay_test.h"
+#include "controller_hud.h"
 #include "input_common/input_poller.h"
 #include <utility>
 
@@ -376,6 +377,11 @@ void Pad::Consume(std::size_t player, std::span<const ps5::pad::Data> samples) {
     for (const auto& raw : samples) {
         if (recording) GameplayTest::Record(raw);
         auto sample = is_usable(raw) ? raw : neutral_data(raw.timestamp_us);
+        if (player == 0) {
+            ControllerHud::Publish(is_usable(raw), sample.buttons, sample.triggers.l2, sample.triggers.r2,
+                                   sample.left_stick.x, sample.left_stick.y,
+                                   sample.right_stick.x, sample.right_stick.y);
+        }
         const auto pressed = sample.buttons;
         // Latch the click side before checking shortcuts, including simultaneous presses.
         const bool touch = (pressed & kButtonTouchPad) != 0;
