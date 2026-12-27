@@ -231,7 +231,7 @@ void Pad::Rescan() {
 }
 void Pad::Close() {
     engine->ResetControllers();
-    if (true) ControllerHud::Publish(false, 0, 0, 0, 128, 128, 128, 128);
+    ControllerHud::Publish(false, 0, 0, 0, 128, 128, 128, 128);
     u64 haptic_outputs = 0, haptic_errors = 0, haptic_fallbacks = 0;
     for (std::size_t player = 0; player < kMaxPlayers; ++player) {
         if (!slots[player].haptics) continue;
