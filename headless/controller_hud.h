@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <cstddef>
 
 namespace Eden::ControllerHud {
 // Lock-free, renderer-readable copy of player one's physical DualSense state.
@@ -21,6 +22,44 @@ struct Snapshot {
     uint8_t left_trigger{}, right_trigger{};
     uint8_t left_x{128}, left_y{128}, right_x{128}, right_y{128};
 };
+
+// Explicit std430-compatible layout for the dedicated Vulkan controller pipeline.
+// vec4 sticks starts at byte 32; total push-constant size is 48 bytes.
+struct alignas(16) PushConstants {
+    float viewport_width{};
+    float viewport_height{};
+    float origin_x{};
+    float origin_y{};
+    float scale{1.0f};
+    uint32_t buttons{};
+    uint32_t triggers{};
+    uint32_t padding{};
+    float sticks[4]{0.5f, 0.5f, 0.5f, 0.5f};
+};
+static_assert(sizeof(PushConstants) == 48);
+static_assert(offsetof(PushConstants, sticks) == 32);
+
+inline PushConstants MakePushConstants(const Snapshot& state, float viewport_width,
+                                       float viewport_height, float origin_x,
+                                       float origin_y, float scale = 1.0f) {
+    PushConstants constants{};
+    constants.viewport_width = viewport_width;
+    constants.viewport_height = viewport_height;
+    constants.origin_x = origin_x;
+    constants.origin_y = origin_y;
+    constants.scale = scale;
+    constants.buttons = state.connected ? state.buttons : 0;
+    constants.triggers = state.connected
+        ? static_cast<uint32_t>(state.left_trigger) |
+          (static_cast<uint32_t>(state.right_trigger) << 8)
+        : 0;
+    constexpr float divisor = 255.0f;
+    constants.sticks[0] = state.connected ? state.left_x / divisor : 0.5f;
+    constants.sticks[1] = state.connected ? state.left_y / divisor : 0.5f;
+    constants.sticks[2] = state.connected ? state.right_x / divisor : 0.5f;
+    constants.sticks[3] = state.connected ? state.right_y / divisor : 0.5f;
+    return constants;
+}
 
 inline std::atomic<uint32_t> sequence{0};
 inline std::atomic<bool> connected{false};
