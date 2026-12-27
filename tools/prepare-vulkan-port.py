@@ -890,7 +890,9 @@ adapt('src/video_core/renderer_vulkan/present/window_adapt_pass.h',
      '    vk::Pipeline coverage_pipeline;\n    vk::PipelineLayout hud_layout;\n    vk::Pipeline hud_pipeline;\n'
      '    vk::Image hud_art;\n    vk::ImageView hud_art_view;\n    vk::Sampler hud_sampler;\n'
      '    vk::DescriptorSetLayout hud_set_layout;\n    vk::DescriptorPool hud_pool;\n'
-     '    vk::DescriptorSets hud_sets;'),
+     '    vk::DescriptorSets hud_sets;\\n'
+     '    vk::PipelineLayout controller_hud_layout;\\n'
+     '    vk::Pipeline controller_hud_pipeline;'),
 ])
 adapt('src/video_core/renderer_vulkan/present/window_adapt_pass.cpp', 'vulkan_window_adapt_pass.cpp', [
     ('#include "core/frontend/framebuffer_layout.h"',
