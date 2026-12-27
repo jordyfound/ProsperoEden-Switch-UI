@@ -885,7 +885,7 @@ adapt('src/video_core/renderer_vulkan/present/window_adapt_pass.h',
     ('class RasterizerVulkan;\n\nclass WindowAdaptPass final {',
      'class RasterizerVulkan;\nclass MemoryAllocator;\n\nclass WindowAdaptPass final {'),
     ('const Layout::FramebufferLayout& layout, Frame* dst);',
-     'const Layout::FramebufferLayout& layout, Frame* dst, MemoryAllocator* hud_memory = nullptr);'),
+     'const Layout::FramebufferLayout& layout, Frame* dst, MemoryAllocator* hud_memory = nullptr, bool draw_hud = true);'),
     ('    vk::Pipeline coverage_pipeline;',
      '    vk::Pipeline coverage_pipeline;\n    vk::PipelineLayout hud_layout;\n    vk::Pipeline hud_pipeline;\n'
      '    vk::Image hud_art;\n    vk::ImageView hud_art_view;\n    vk::Sampler hud_sampler;\n'
@@ -899,7 +899,7 @@ adapt('src/video_core/renderer_vulkan/present/window_adapt_pass.cpp', 'vulkan_wi
      '#include "core/frontend/framebuffer_layout.h"\n#include "controller_hud.h"\n#include "hud.h"\n#include "loading_art.h"\n'
      '#include "vulkan_hud_shaders.h"'),
     ('const Layout::FramebufferLayout& layout, Frame* dst) {',
-     'const Layout::FramebufferLayout& layout, Frame* dst, MemoryAllocator* hud_memory) {'),
+     'const Layout::FramebufferLayout& layout, Frame* dst, MemoryAllocator* hud_memory, bool draw_hud) {'),
     ('    scheduler.Record([=](vk::CommandBuffer cmdbuf) {',
      (port / 'vulkan_hud_prepare.inc').read_text() + '\n    scheduler.Record([=](vk::CommandBuffer cmdbuf) {'),
     ('        cmdbuf.EndRenderPass();',
@@ -909,7 +909,7 @@ adapt('src/video_core/renderer_vulkan/vk_blit_screen.cpp', 'vulkan_blit_screen.c
     ('VkFormat current_swapchain_view_format) {',
      'VkFormat current_swapchain_view_format, bool draw_hud) {'),
     ('image_index, layers, framebuffers, layout, frame);',
-     'image_index, layers, framebuffers, layout, frame, draw_hud ? &memory_allocator : nullptr);'),
+     'image_index, layers, framebuffers, layout, frame, &memory_allocator, draw_hud);'),
 ])
 shader_header = '#pragma once\n#include <cstdint>\n'
 for prefix, shader_name in (('HUD', 'vulkan_hud'), ('CONTROLLER_HUD', 'controller_hud')):
