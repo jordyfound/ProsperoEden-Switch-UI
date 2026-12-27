@@ -121,6 +121,12 @@ jobs:
             tools/tests/test-switch-theme-storage.cpp -o /tmp/pe-switch-theme-storage-test-compat
           /tmp/pe-switch-theme-storage-test-compat
 
+      - name: Test controller HUD input snapshot
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Werror -Iheadless \
+            tools/tests/test-controller-hud.cpp -o /tmp/pe-controller-hud-test
+          /tmp/pe-controller-hud-test
+
       - name: Test beta ZIP safety preflight
         run: python3 tools/ci/test_beta_zip.py -v
 

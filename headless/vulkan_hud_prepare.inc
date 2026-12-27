@@ -1,4 +1,4 @@
-    const auto hud = hud_memory ? Eden::GetVulkanHud() : Eden::HudSnapshot{};
+    const auto hud = draw_hud ? Eden::GetVulkanHud() : Eden::HudSnapshot{};
     if (hud.width && !hud_pipeline) {
         // The loading screen's picture (loading_art.h): the game's cover and its blurred copy, or
         // one clear texel for a game without a cover. The overlay shares the pipeline and does
@@ -31,6 +31,24 @@
         hud_pipeline = CreateWrappedCoverageBlendingPipeline(
             device, render_pass, hud_layout, std::tie(vertex, fragment));
     }
-    const VkPipeline hud_graphics_pipeline = *hud_pipeline;
-    const VkPipelineLayout hud_pipeline_layout = *hud_layout;
+    const VkPipeline hud_graphics_pipeline = hud_pipeline ? *hud_pipeline : VkPipeline{};
+    const VkPipelineLayout hud_pipeline_layout = hud_layout ? *hud_layout : VkPipelineLayout{};
     const VkDescriptorSet hud_descriptor_set = hud_pipeline ? hud_sets[0] : VkDescriptorSet{};
+
+    if (hud_memory && !controller_hud_pipeline) {
+        const VkPushConstantRange controller_range{
+            VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(Eden::ControllerHud::PushConstants)};
+        controller_hud_layout = device.GetLogical().CreatePipelineLayout(VkPipelineLayoutCreateInfo{
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
+            .setLayoutCount = 0,
+            .pSetLayouts = nullptr,
+            .pushConstantRangeCount = 1,
+            .pPushConstantRanges = &controller_range,
+        });
+        auto controller_vertex = BuildShader(device, EDEN_CONTROLLER_HUD_VERT_SPV);
+        auto controller_fragment = BuildShader(device, EDEN_CONTROLLER_HUD_FRAG_SPV);
+        controller_hud_pipeline = CreateWrappedCoverageBlendingPipeline(
+            device, render_pass, controller_hud_layout, std::tie(controller_vertex, controller_fragment));
+    }
+    const VkPipeline controller_hud_graphics_pipeline = controller_hud_pipeline ? *controller_hud_pipeline : VkPipeline{};
+    const VkPipelineLayout controller_hud_pipeline_layout = controller_hud_layout ? *controller_hud_layout : VkPipelineLayout{};
