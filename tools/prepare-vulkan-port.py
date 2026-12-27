@@ -909,16 +909,17 @@ adapt('src/video_core/renderer_vulkan/vk_blit_screen.cpp', 'vulkan_blit_screen.c
     ('image_index, layers, framebuffers, layout, frame);',
      'image_index, layers, framebuffers, layout, frame, draw_hud ? &memory_allocator : nullptr);'),
 ])
-shader_header = '#pragma once\n#include <cstdint>\n'
-for stage in ('vert', 'frag'):
-    binary = output / f'vulkan_hud.{stage}.spv'
-    subprocess.run(['glslangValidator', '-V', '--target-env', 'vulkan1.0',
-                    '-o', str(binary), str(port / f'vulkan_hud.{stage}')], check=True)
-    subprocess.run(['spirv-val', '--target-env', 'vulkan1.0', str(binary)], check=True)
-    data = binary.read_bytes()
-    words = struct.unpack('<' + 'I' * (len(data) // 4), data)
-    shader_header += f'inline constexpr uint32_t EDEN_HUD_{stage.upper()}_SPV[] = {{\n'
-    shader_header += ','.join(hex(word) for word in words) + '\n};\n'
+shader_header = '#pragma once\\n#include <cstdint>\\n'
+for prefix, shader_name in (('HUD', 'vulkan_hud'), ('CONTROLLER_HUD', 'controller_hud')):
+    for stage in ('vert', 'frag'):
+        binary = output / f'{shader_name}.{stage}.spv'
+        subprocess.run(['glslangValidator', '-V', '--target-env', 'vulkan1.0',
+                        '-o', str(binary), str(port / f'{shader_name}.{stage}')], check=True)
+        subprocess.run(['spirv-val', '--target-env', 'vulkan1.0', str(binary)], check=True)
+        data = binary.read_bytes()
+        words = struct.unpack('<' + 'I' * (len(data) // 4), data)
+        shader_header += f'inline constexpr uint32_t EDEN_{prefix}_{stage.upper()}_SPV[] = {{\\n'
+        shader_header += ','.join(hex(word) for word in words) + '\\n};\\n'
 path = output / 'vulkan_hud_shaders.h'
 if not path.exists() or path.read_text() != shader_header:
     path.write_text(shader_header)
