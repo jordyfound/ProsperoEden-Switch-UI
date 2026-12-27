@@ -1,0 +1,25 @@
+name: Controller HUD snapshot test
+
+on:
+  push:
+    branches:
+      - feature/switch-hud
+  pull_request:
+    branches:
+      - feature/switch-hud
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controller-hud-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile controller HUD snapshot test
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Werror -Iheadless \
+            tools/tests/test-controller-hud.cpp -o /tmp/controller-hud-test
+      - name: Run controller HUD snapshot test
+        run: /tmp/controller-hud-test
