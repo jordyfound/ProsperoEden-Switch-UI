@@ -379,7 +379,25 @@ void Pad::Consume(std::size_t player, std::span<const ps5::pad::Data> samples) {
         if (recording) GameplayTest::Record(raw);
         auto sample = is_usable(raw) ? raw : neutral_data(raw.timestamp_us);
         if (player == 0) {
-            ControllerHud::Publish(is_usable(raw), sample.buttons, sample.triggers.l2, sample.triggers.r2,
+            const auto has = [&](ButtonMask mask) { return (sample.buttons & mask) != 0; };
+            const uint32_t hud_buttons =
+                (has(kButtonCircle) ? ControllerHud::A : 0u) |
+                (has(kButtonCross) ? ControllerHud::B : 0u) |
+                (has(kButtonTriangle) ? ControllerHud::X : 0u) |
+                (has(kButtonSquare) ? ControllerHud::Y : 0u) |
+                (has(kButtonLeft) ? ControllerHud::DpadLeft : 0u) |
+                (has(kButtonUp) ? ControllerHud::DpadUp : 0u) |
+                (has(kButtonRight) ? ControllerHud::DpadRight : 0u) |
+                (has(kButtonDown) ? ControllerHud::DpadDown : 0u) |
+                (has(kButtonL1) ? ControllerHud::L : 0u) |
+                (has(kButtonR1) ? ControllerHud::R : 0u) |
+                (has(kButtonL2) ? ControllerHud::ZL : 0u) |
+                (has(kButtonR2) ? ControllerHud::ZR : 0u) |
+                (has(kButtonL3) ? ControllerHud::LeftStickClick : 0u) |
+                (has(kButtonR3) ? ControllerHud::RightStickClick : 0u) |
+                (has(kButtonOptions) ? ControllerHud::Plus : 0u) |
+                (has(kButtonTouchPad) ? ControllerHud::Minus : 0u);
+            ControllerHud::Publish(is_usable(raw), hud_buttons, sample.triggers.l2, sample.triggers.r2,
                                    sample.left_stick.x, sample.left_stick.y,
                                    sample.right_stick.x, sample.right_stick.y);
         }
