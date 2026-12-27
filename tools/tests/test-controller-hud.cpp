@@ -7,10 +7,16 @@ int main() {
     using Eden::ControllerHud::Publish;
     using Eden::ControllerHud::Read;
 
-    Publish(true, 0x12345678u, 17, 231, 0, 255, 128, 128);
+    constexpr uint32_t expected_buttons = Eden::ControllerHud::A | Eden::ControllerHud::DpadUp |
+        Eden::ControllerHud::ZR | Eden::ControllerHud::Plus;
+    Publish(true, expected_buttons, 17, 231, 0, 255, 128, 128);
     const auto active = Read();
     assert(active.connected);
-    assert(active.buttons == 0x12345678u);
+    assert(active.buttons == expected_buttons);
+    assert((active.buttons & Eden::ControllerHud::A) != 0);
+    assert((active.buttons & Eden::ControllerHud::DpadUp) != 0);
+    assert((active.buttons & Eden::ControllerHud::ZR) != 0);
+    assert((active.buttons & Eden::ControllerHud::Plus) != 0);
     assert(active.left_trigger == 17 && active.right_trigger == 231);
     assert(active.left_x == 0 && active.left_y == 255);
     assert(active.right_x == 128 && active.right_y == 128);
