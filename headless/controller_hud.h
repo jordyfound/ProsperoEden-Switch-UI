@@ -97,7 +97,9 @@ inline Snapshot Read() {
         const uint32_t trigger_state = triggers.load(std::memory_order_relaxed);
         const uint32_t left_state = left_stick.load(std::memory_order_relaxed);
         const uint32_t right_state = right_stick.load(std::memory_order_relaxed);
-        const uint32_t after = sequence.load(std::memory_order_acquire);
+        // Keep the sample loads before the validation read on weakly ordered CPUs too.
+        std::atomic_thread_fence(std::memory_order_acquire);
+        const uint32_t after = sequence.load(std::memory_order_relaxed);
         if (before != after) continue;
         state.left_trigger = static_cast<uint8_t>(trigger_state & 0xffu);
         state.right_trigger = static_cast<uint8_t>((trigger_state >> 8) & 0xffu);
