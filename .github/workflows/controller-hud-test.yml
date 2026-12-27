@@ -17,6 +17,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Vulkan shader validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslang-tools spirv-tools
+      - name: Compile and validate transparent controller shaders
+        run: |
+          for stage in vert frag; do
+            glslangValidator -V --target-env vulkan1.0 \
+              -o "/tmp/controller-hud.$stage.spv" "headless/controller_hud.$stage"
+            spirv-val --target-env vulkan1.0 "/tmp/controller-hud.$stage.spv"
+          done
       - name: Compile controller HUD snapshot test
         run: |
           c++ -std=c++20 -Wall -Wextra -Werror -Iheadless \
