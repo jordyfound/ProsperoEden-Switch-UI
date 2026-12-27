@@ -890,8 +890,8 @@ adapt('src/video_core/renderer_vulkan/present/window_adapt_pass.h',
      '    vk::Pipeline coverage_pipeline;\n    vk::PipelineLayout hud_layout;\n    vk::Pipeline hud_pipeline;\n'
      '    vk::Image hud_art;\n    vk::ImageView hud_art_view;\n    vk::Sampler hud_sampler;\n'
      '    vk::DescriptorSetLayout hud_set_layout;\n    vk::DescriptorPool hud_pool;\n'
-     '    vk::DescriptorSets hud_sets;\\n'
-     '    vk::PipelineLayout controller_hud_layout;\\n'
+     '    vk::DescriptorSets hud_sets;\n'
+     '    vk::PipelineLayout controller_hud_layout;\n'
      '    vk::Pipeline controller_hud_pipeline;'),
 ])
 adapt('src/video_core/renderer_vulkan/present/window_adapt_pass.cpp', 'vulkan_window_adapt_pass.cpp', [
@@ -911,7 +911,7 @@ adapt('src/video_core/renderer_vulkan/vk_blit_screen.cpp', 'vulkan_blit_screen.c
     ('image_index, layers, framebuffers, layout, frame);',
      'image_index, layers, framebuffers, layout, frame, draw_hud ? &memory_allocator : nullptr);'),
 ])
-shader_header = '#pragma once\\n#include <cstdint>\\n'
+shader_header = '#pragma once\\n#include <cstdint>\n'
 for prefix, shader_name in (('HUD', 'vulkan_hud'), ('CONTROLLER_HUD', 'controller_hud')):
     for stage in ('vert', 'frag'):
         binary = output / f'{shader_name}.{stage}.spv'
@@ -920,8 +920,8 @@ for prefix, shader_name in (('HUD', 'vulkan_hud'), ('CONTROLLER_HUD', 'controlle
         subprocess.run(['spirv-val', '--target-env', 'vulkan1.0', str(binary)], check=True)
         data = binary.read_bytes()
         words = struct.unpack('<' + 'I' * (len(data) // 4), data)
-        shader_header += f'inline constexpr uint32_t EDEN_{prefix}_{stage.upper()}_SPV[] = {{\\n'
-        shader_header += ','.join(hex(word) for word in words) + '\\n};\\n'
+        shader_header += f'inline constexpr uint32_t EDEN_{prefix}_{stage.upper()}_SPV[] = {{\n'
+        shader_header += ','.join(hex(word) for word in words) + '\\n};\n'
 path = output / 'vulkan_hud_shaders.h'
 if not path.exists() or path.read_text() != shader_header:
     path.write_text(shader_header)
